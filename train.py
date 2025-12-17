@@ -23,7 +23,7 @@ from utils.dice_score import dice_loss
 
 dir_img = Path('/NAS145/Data/ProstateSeg/双染/pair_0_2048/2048/IHC/crop_1024/he_3通道/')
 dir_mask = Path('/NAS145/Data/ProstateSeg/双染/pair_0_2048/2048/IHC/crop_1024/he_mask/')
-dir_checkpoint = Path('./checkpoints/')
+dir_checkpoint = Path('./checkpoints/master')
 
 
 def train_model(
@@ -52,7 +52,7 @@ def train_model(
     train_set, val_set = random_split(dataset, [n_train, n_val], generator=torch.Generator().manual_seed(0))
 
     # 3. Create data loaders
-    loader_args = dict(batch_size=batch_size, num_workers=os.cpu_count(), pin_memory=True)
+    loader_args = dict(batch_size=batch_size, num_workers=4, pin_memory=True)
     train_loader = DataLoader(train_set, shuffle=True, **loader_args)
     val_loader = DataLoader(val_set, shuffle=False, drop_last=True, **loader_args)
 
