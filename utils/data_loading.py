@@ -36,8 +36,9 @@ def unique_mask_values(idx, mask_dir, mask_suffix):
 
 
 class BasicDataset(Dataset):
-    def __init__(self, images_dir: str, mask_dir: str, scale: float = 1.0, mask_suffix: str = ''):
+    def __init__(self, images_dir: str, images_ihc_dir: str, mask_dir: str, scale: float = 1.0, mask_suffix: str = ''):
         self.images_dir = Path(images_dir)
+        self.images_ihc_dir = Path(images_ihc_dir)
         self.mask_dir = Path(mask_dir)
         assert 0 < scale <= 1, 'Scale must be between 0 and 1'
         self.scale = scale
@@ -94,24 +95,31 @@ class BasicDataset(Dataset):
         name = self.ids[idx]
         mask_file = list(self.mask_dir.glob(name + self.mask_suffix + '.*'))
         img_file = list(self.images_dir.glob(name + '.*'))
+        img_ihc_file = list(self.images_ihc_dir.glob(name + '.*'))
 
         assert len(img_file) == 1, f'Either no image or multiple images found for the ID {name}: {img_file}'
+        assert len(img_ihc_file) == 1, f'Either no IHC image or multiple IHC images found for the ID {name}: {img_ihc_file}'
         assert len(mask_file) == 1, f'Either no mask or multiple masks found for the ID {name}: {mask_file}'
         mask = load_image(mask_file[0])
         img = load_image(img_file[0])
+        img_ihc = load_image(img_ihc_file[0])
 
         assert img.size == mask.size, \
             f'Image and mask {name} should be the same size, but are {img.size} and {mask.size}'
+        assert img.size == img_ihc.size, \
+            f'HE Image and IHC Image {name} should be the same size, but are {img.size} and {img_ihc.size}'
 
         img = self.preprocess(self.mask_values, img, self.scale, is_mask=False)
+        img_ihc = self.preprocess(self.mask_values, img_ihc, self.scale, is_mask=False)
         mask = self.preprocess(self.mask_values, mask, self.scale, is_mask=True)
 
         return {
             'image': torch.as_tensor(img.copy()).float().contiguous(),
+            'image_ihc': torch.as_tensor(img_ihc.copy()).float().contiguous(),
             'mask': torch.as_tensor(mask.copy()).long().contiguous()
         }
 
 
-class CarvanaDataset(BasicDataset):
-    def __init__(self, images_dir, mask_dir, scale=1):
-        super().__init__(images_dir, mask_dir, scale, mask_suffix='_mask')
+# class CarvanaDataset(BasicDataset):
+#     def __init__(self, images_dir, mask_dir, scale=1):
+#         super().__init__(images_dir, mask_dir, scale, mask_suffix='_mask')
