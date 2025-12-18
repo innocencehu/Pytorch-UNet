@@ -1,1 +1,1 @@
-CUDA_VISIBLE_DEVICES=7 python train.py --classes 3 --epochs 100 --batch-size 1 --learning-rate 0.00001 --scale 1.0 --validation 20.0 # --amp
+CUDA_VISIBLE_DEVICES=1 python train.py --classes 3 --epochs 500 --batch-size 8 --learning-rate 0.00001 --scale 0.5 --validation 20.0 # --amp
