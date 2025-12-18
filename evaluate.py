@@ -38,11 +38,13 @@ def evaluate(net, dataloader, device, amp):
                 mask_pred = F.one_hot(mask_pred.argmax(dim=1), net.n_classes).permute(0, 3, 1, 2).float()
                 # compute the Dice score, ignoring background
                 # Class 1 (腺体)
-                dice_class_1 = dice_coeff(mask_pred[:, 1:2], mask_true[:, 1:2])
+                dice_class_1 += dice_coeff(mask_pred[:, 1:2], mask_true[:, 1:2])
                 # Class 2 (癌)
-                dice_class_2 = dice_coeff(mask_pred[:, 2:3], mask_true[:, 2:3])
+                dice_class_2 += dice_coeff(mask_pred[:, 2:3], mask_true[:, 2:3])
 
                 dice_score += multiclass_dice_coeff(mask_pred[:, 1:], mask_true[:, 1:], reduce_batch_first=False)
+    dice_class_1=dice_class_1/max(num_val_batches, 1)
+    dice_class_2=dice_class_2/max(num_val_batches, 1)
     print(f"腺体dice:{dice_class_1}")
     print(f"癌dice:{dice_class_2}")
     net.train()
